@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    resend_api_key: str = ""
+    email_from: str = ""
     whatsapp_from: str = ""
     sms_from: str = ""
     twilio_sid: str = ""

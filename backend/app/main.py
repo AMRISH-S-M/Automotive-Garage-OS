@@ -20,6 +20,7 @@ from app.core.database import Base, SessionLocal, engine, get_db
 from app.models.core import Branch, Customer, JobCard, Vehicle, WorkspaceRecord
 from app.routers.auth import router as auth_router
 from app.routers.cctv import router as cctv_router
+from app.routers.communications import router as communications_router
 from app.routers.copilot import router as copilot_router
 from app.routers.customers import router as customers_router
 from app.routers.digital_twin import router as digital_twin_router
@@ -74,6 +75,7 @@ from app.routers.directory import router as directory_router
 app.include_router(directory_router)
 app.include_router(operations_router)
 app.include_router(auth_router)
+app.include_router(communications_router)
 app.include_router(customers_router)
 app.include_router(workshop_router)
 app.include_router(inventory_router)

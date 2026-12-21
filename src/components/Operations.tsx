@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {startRegistration,startAuthentication} from '@simplewebauthn/browser'
 import {getAuthToken,askCopilot,type AuthUser} from '../api/client'
+import {sendCustomerEmail,fetchEmailLogs,type EmailLogEntry} from '../api/communications'
 import {Field,input,primary,secondary,DataTable,panel} from '../pitlane-ui'
 import type {Demo} from '../pitlane-demo'
 
@@ -100,20 +101,49 @@ export function Contact({customers,branch}:{customers:Demo['customers'];branch:s
  const c=customers.find(v=>v.id===id)
  const modes=['WhatsApp','SMS','Email','Phone call']
  const [mode,set]=useState('WhatsApp')
+ const [emailTo,setEmailTo]=useState('')
+ const [showLogs,setShowLogs]=useState(false)
+ const [logs,setLogs]=useState<EmailLogEntry[]>([])
+ const [logsBusy,setLogsBusy]=useState(false)
+ async function loadLogs(){
+  setLogsBusy(true)
+  try{setLogs(await fetchEmailLogs(25))}
+  catch(e){report(e instanceof Error?e.message:'Failed to load mail logs')}
+  finally{setLogsBusy(false)}
+ }
  return <section className={panel+' mb-4 grid gap-3 p-4'}>
- <h2 className="text-lg font-bold">Contact a customer</h2>
+ <div className="flex flex-wrap items-center justify-between gap-2">
+  <h2 className="text-lg font-bold">Contact a customer</h2>
+  <button type="button" className={secondary} onClick={()=>{const next=!showLogs;setShowLogs(next);if(next)void loadLogs()}}>{showLogs?'Hide Sent & Received Mails':'Sent & Received Mails'}</button>
+ </div>
  <div className="grid gap-3 sm:grid-cols-3">
- <Field label="Customer"><select className={input} value={id} onChange={e=>{select(e.target.value);report('');set(customers.find(v=>v.id===e.target.value)?.channel||'Email')}}><option value="">Choose customer</option>{customers.map(c=><option key={c.id} value={c.id}>{c.name} · {c.phone}</option>)}</select></Field>
+ <Field label="Customer"><select className={input} value={id} onChange={e=>{const val=e.target.value;if(val==='__manual__'){select('__manual__');report('');set('Email');setEmailTo('');return}const next=customers.find(v=>v.id===val);select(val);report('');set(next?.channel||'Email');setEmailTo((next as {email?:string}|undefined)?.email||'')}}><option value="">Choose customer</option><option value="__manual__">Enter manually (any email)</option>{customers.map(c=><option key={c.id} value={c.id}>{c.name} · {c.phone}</option>)}</select></Field>
  <Field label="Channel"><select className={input} value={mode} onChange={e=>set(e.target.value)}>{modes.map(m=><option key={m}>{m}</option>)}</select></Field>
  <Field label="Template"><select className={input} value={template} onChange={e=>{pick(e.target.value);write(templates[e.target.value]);report('')}}>{Object.keys(templates).map(t=><option key={t}>{t}</option>)}</select></Field></div>
- {c&&(!c.consent||c.channel!==mode)?<p>Update the contact preference and record permission in Customers before sending.</p>:c&&mode==='Phone call'?<a className={primary} href={'tel:'+c.phone.replace(/[^+0-9]/g,'')}>Call {c.phone}</a>:<>
+ {mode==='Email'&&<Field label="Recipient Email"><input type="email" className={input} placeholder="customer@example.com" value={emailTo} onChange={e=>setEmailTo(e.target.value)}/></Field>}
+ {c&&(!c.consent||c.channel!==mode)&&mode!=='Email'?<p>Update the contact preference and record permission in Customers before sending.</p>:c&&mode==='Phone call'?<a className={primary} href={'tel:'+c.phone.replace(/[^+0-9]/g,'')}>Call {c.phone}</a>:<>
  <textarea aria-label="Message" maxLength={1500} className={input+' min-h-24'} value={message} onChange={e=>write(e.target.value)}/>
- <button className={primary} disabled={!c||busy||!message.trim()} onClick={async()=>{
-  if(!c||!confirm('Send this message to '+c.name+' via '+mode+'?'))return
+ <button className={primary} disabled={busy||!message.trim()||(mode==='Email'?!emailTo.trim():!c)} onClick={async()=>{
+  const targetLabel=mode==='Email'?emailTo.trim():c?.name||''
+  if(!confirm('Send this message to '+targetLabel+' via '+mode+'?'))return
   wait(true)
-  try{await request('send',{branch,customer:c.id,channel:mode,message});report('Provider accepted the message. Delivery is pending.')}
+  try{
+   if(mode==='Email'){
+    const category=template.toLowerCase().includes('reminder')?'reminder':template.toLowerCase().includes('bill')?'bill':template.toLowerCase().includes('feedback')?'feedback':'custom'
+    const res=await sendCustomerEmail({to:emailTo.trim(),subject:template,body:message,category,customer_id:c?.id,branch_id:branch})
+    report(`Message sent! Email delivered (ID: ${res.id}) by ${res.sent_by}.`)
+    if(showLogs)void loadLogs()
+   }else{
+    await request('send',{branch,customer:c!.id,channel:mode,message});report('Message sent! Provider accepted the message.')
+   }
+  }
   catch(e){report(e instanceof Error?e.message:'Sending failed')}finally{wait(false)}
- }}>Send via {mode}</button></>}<p role="status">{status}</p>
+ }}>Send via {mode}</button></>}
+ {status&&<p role="status" className={'rounded-lg px-3 py-2 text-sm font-medium '+(status.startsWith('Message sent')?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300':'bg-rose-500/15 text-rose-700 dark:text-rose-300')}>{status}</p>}
+ {showLogs&&<div className="mt-2 grid gap-2 border-t border-black/10 pt-3 dark:border-white/10">
+  <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Sent & Received Mails</h3><button type="button" className={secondary} disabled={logsBusy} onClick={()=>void loadLogs()}>{logsBusy?'Refreshing...':'Refresh'}</button></div>
+  {logs.length===0?<p className="text-sm opacity-70">{logsBusy?'Loading mail history...':'No sent or received mails logged yet.'}</p>:<div className="grid gap-2">{logs.map(l=><div key={l.id+(l.created_at||'')} className="rounded-lg border border-black/10 p-2.5 text-sm dark:border-white/10"><div className="flex flex-wrap items-center justify-between gap-2 font-medium"><span>{l.metadata?.subject||'(No subject)'}</span><span className="text-xs opacity-70">{l.created_at?new Date(l.created_at).toLocaleString():''}</span></div><div className="text-xs opacity-80">To: {l.metadata?.to||'—'} · Category: {l.metadata?.category||'custom'} · Role: {l.metadata?.role_key||'—'}</div></div>)}</div>}
+ </div>}
  </section>
 }
 

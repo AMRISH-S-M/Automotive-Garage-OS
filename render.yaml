@@ -19,7 +19,7 @@ services:
     name: automotive-garage-os-web
     runtime: static
     plan: free
-    buildCommand: npm install && npm run build
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm run build
     staticPublishPath: dist
     routes:
       - type: rewrite

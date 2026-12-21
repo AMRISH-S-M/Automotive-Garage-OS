@@ -1,0 +1,32 @@
+# Automotive Garage OS — Heavy-Duty 2-Post Hydraulic Lift (Z-up, meters)
+_col_x = 1.45
+_col_h = 3.85
+
+# Steel baseplates
+base_l = box(0.48, 0.56, 0.04) | bevel(top_rim, 0.008) | align_z0(0) | move(-_col_x, 0, 0) | mat("steel_dark", color=(0.12, 0.16, 0.22), metallic=0.82, roughness=0.36)
+base_r = base_l | mirror(x)
+
+# Corner anchor bolts
+bolt_l = cyl(0.018, 0.035, segs=12, at=[(-_col_x - 0.18, -0.22, 0.04), (-_col_x + 0.18, -0.22, 0.04), (-_col_x - 0.18, 0.22, 0.04), (-_col_x + 0.18, 0.22, 0.04)]) | mat("chrome", color=(0.75, 0.80, 0.86), metallic=0.95, roughness=0.18)
+bolt_r = bolt_l | mirror(x)
+
+# Cobalt-blue H-columns (matching Reference 1 & 2)
+post_l = box(0.24, 0.28, _col_h) | bevel(vertical, 0.018) | align_z0(0.04) | move(-_col_x, 0, 0) | mat("lift_blue", color=(0.11, 0.36, 0.78), metallic=0.45, roughness=0.28)
+post_r = post_l | mirror(x)
+
+# Gusset flanges
+gusset_l = box(0.38, 0.08, 0.26) | bevel(top_rim, 0.01) | align_z0(0.04) | move(-_col_x, 0, 0) | mat("lift_blue", color=(0.11, 0.36, 0.78), metallic=0.45, roughness=0.28)
+gusset_r = gusset_l | mirror(x)
+
+# Hydraulic motor pump cylinder & reservoir on right column
+motor_tank = cyl(0.095, 0.56, segs=24) | align_z0(1.15) | move(_col_x + 0.24, 0.05, 0) | mat("dark_steel", color=(0.14, 0.17, 0.22), metallic=0.7, roughness=0.35)
+motor_head = cyl(0.08, 0.28, segs=24) | align_z0(1.71) | move(_col_x + 0.24, 0.05, 0) | mat("motor_silver", color=(0.68, 0.74, 0.8), metallic=0.88, roughness=0.24)
+control_box = box(0.14, 0.18, 0.26) | bevel(all, 0.012) | move(_col_x + 0.18, -0.1, 1.48) | mat("amber_ctrl", color=(0.9, 0.62, 0.28), metallic=0.25, roughness=0.4)
+
+# Pulley caps & amber safety collars
+cap_l = box(0.28, 0.34, 0.14) | bevel(top_rim, 0.014) | align_z0(_col_h + 0.04) | move(-_col_x, 0, 0) | mat("amber_trim", color=(0.9, 0.62, 0.28), metallic=0.35, roughness=0.32)
+cap_r = cap_l | mirror(x)
+
+# Overhead gantry crossover beam
+header = box(_col_x * 2 + 0.22, 0.16, 0.16) | bevel(all, 0.014) | align_z0(_col_h - 0.02) | mat("lift_blue", color=(0.11, 0.36, 0.78), metallic=0.5, roughness=0.3)
+pad_bar = box(_col_x * 2 - 0.28, 0.06, 0.05) | align_z0(_col_h - 0.11) | mat("safety_yellow", color=(0.95, 0.78, 0.18), metallic=0.1, roughness=0.48)

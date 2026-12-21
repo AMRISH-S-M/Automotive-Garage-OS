@@ -1,0 +1,23 @@
+# Automotive Garage OS — Rolling 7-Drawer Mechanic Tool Chest (Z-up, meters)
+_w = 0.92
+_d = 0.48
+_h = 0.88
+
+# Main cabinet body shell
+body = box(_w, _d, _h) | bevel(all, 0.015) | align_z0(0.12) | mat("chest_crimson", color=(0.74, 0.13, 0.16), metallic=0.42, roughness=0.28)
+
+# Dark rubber top work mat
+top_mat = box(_w - 0.04, _d - 0.04, 0.025) | bevel(top_rim, 0.005) | align_z0(_h + 0.12) | mat("rubber_mat", color=(0.10, 0.12, 0.15), metallic=0.05, roughness=0.88)
+
+# 6 horizontal drawer faces + brushed aluminum full-width pulls
+drawers = [box(_w - 0.08, 0.025, 0.10) | bevel(all, 0.005) | move(0, -_d/2 - 0.008, 0.21 + i * 0.125) for i in range(6)] | mat("drawer_red", color=(0.82, 0.16, 0.19), metallic=0.45, roughness=0.24)
+handles = [box(_w - 0.14, 0.028, 0.022) | bevel(all, 0.004) | move(0, -_d/2 - 0.022, 0.245 + i * 0.125) for i in range(6)] | mat("chrome_pull", color=(0.82, 0.86, 0.90), metallic=0.95, roughness=0.16)
+
+# Side chrome push handle
+handle_l = cyl(0.016, 0.34, segs=16, axis=y) | move(_w/2 + 0.06, 0, _h + 0.04) | mat("chrome", color=(0.82, 0.86, 0.90), metallic=0.95, roughness=0.16)
+mount_f = cyl(0.016, 0.06, segs=12, axis=x) | move(_w/2 + 0.03, -0.14, _h + 0.04) | mat("chrome", color=(0.82, 0.86, 0.90), metallic=0.95, roughness=0.16)
+mount_b = cyl(0.016, 0.06, segs=12, axis=x) | move(_w/2 + 0.03, 0.14, _h + 0.04) | mat("chrome", color=(0.82, 0.86, 0.90), metallic=0.95, roughness=0.16)
+
+# 4 heavy-duty caster wheels
+casters = cyl(0.06, 0.045, segs=20, axis=x, at=[(-_w/2 + 0.1, -_d/2 + 0.09, 0.06), (_w/2 - 0.1, -_d/2 + 0.09, 0.06), (-_w/2 + 0.1, _d/2 - 0.09, 0.06), (_w/2 - 0.1, _d/2 - 0.09, 0.06)]) | mat("wheel_rubber", color=(0.12, 0.13, 0.15), metallic=0.05, roughness=0.85)
+forks = box(0.05, 0.06, 0.08, at=[(-_w/2 + 0.1, -_d/2 + 0.09, 0.09), (_w/2 - 0.1, -_d/2 + 0.09, 0.09), (-_w/2 + 0.1, _d/2 - 0.09, 0.09), (_w/2 - 0.1, _d/2 - 0.09, 0.09)]) | mat("steel_dark", color=(0.24, 0.28, 0.34), metallic=0.85, roughness=0.3)

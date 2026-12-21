@@ -1,0 +1,16 @@
+# Automotive Garage OS — Sculpted Luxury Customer Lounge Sectional Sofa (Z-up, meters)
+# Brushed steel plinth feet
+legs = box(0.08, 0.08, 0.10, at=[(-1.35, -0.35, 0.05), (1.35, -0.35, 0.05), (-1.35, 0.35, 0.05), (1.35, 0.35, 0.05)]) | mat("chrome_leg", color=(0.75, 0.80, 0.86), metallic=0.92, roughness=0.22)
+
+# Main chassis frame
+frame = box(2.88, 0.88, 0.24) | bevel(all, 0.025, segs=2) | align_z0(0.10) | mat("walnut_frame", color=(0.30, 0.20, 0.13), metallic=0.08, roughness=0.45)
+
+# 3 plush beveled cognac leather seat cushions
+seats = [box(0.84, 0.72, 0.18) | bevel(all, 0.045, segs=2) | move(-0.88 + i * 0.88, -0.05, 0.43) for i in range(3)] | smooth(angle=45) | mat("leather_cognac", color=(0.56, 0.32, 0.18), metallic=0.06, roughness=0.46)
+
+# Angled backrest cushions
+backs = [box(0.84, 0.22, 0.48) | bevel(all, 0.05, segs=2) | rot(-10, 0, 0) | move(-0.88 + i * 0.88, 0.29, 0.68) for i in range(3)] | smooth(angle=45) | mat("leather_cognac", color=(0.56, 0.32, 0.18), metallic=0.06, roughness=0.46)
+
+# Sculpted armrests
+arm_l = box(0.18, 0.84, 0.42) | bevel(all, 0.04, segs=2) | align_z0(0.28) | move(-1.38, 0, 0) | mat("leather_dark", color=(0.42, 0.24, 0.13), metallic=0.06, roughness=0.48)
+arm_r = arm_l | mirror(x)

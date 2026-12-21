@@ -1,0 +1,21 @@
+# Automotive Garage OS — Multi-Tier Industrial Parts & Tyre Rack (Z-up, meters)
+_w = 3.2
+_d = 1.05
+_h = 3.6
+
+# Blue upright steel columns (matching Reference 2 warehouse!)
+uprights = box(0.09, 0.09, _h, at=[(-_w/2, -_d/2, _h/2), (_w/2, -_d/2, _h/2), (-_w/2, _d/2, _h/2), (_w/2, _d/2, _h/2)]) | mat("rack_blue", color=(0.10, 0.31, 0.68), metallic=0.55, roughness=0.34)
+
+# Warm amber-orange horizontal load beams (3 tiers)
+beams_f = box(_w + 0.06, 0.06, 0.10, at=[(0, -_d/2, 0.42), (0, -_d/2, 1.55), (0, -_d/2, 2.68)]) | mat("rack_amber", color=(0.90, 0.48, 0.16), metallic=0.35, roughness=0.35)
+beams_b = beams_f | mirror(y)
+
+# Steel decking plates
+decks = box(_w - 0.06, _d - 0.06, 0.04, at=[(0, 0, 0.46), (0, 0, 1.59), (0, 0, 2.72)]) | mat("deck_steel", color=(0.24, 0.29, 0.35), metallic=0.72, roughness=0.4)
+
+# Cardboard crates on lower & top shelves
+boxes_bot = [box(0.58, 0.68, 0.46) | bevel(all, 0.01) | move(-1.12 + i * 0.74, 0, 0.71) for i in range(4)] | mat("crate_kraft", color=(0.70, 0.53, 0.35), metallic=0.02, roughness=0.82)
+boxes_top = [box(0.58, 0.68, 0.42) | bevel(all, 0.01) | move(-1.12 + i * 0.74, 0, 2.95) for i in range(4)] | mat("crate_blue", color=(0.16, 0.42, 0.66), metallic=0.1, roughness=0.6)
+
+# Row of tires standing vertically on middle tier (Sculta angles are degrees)
+tyres = [torus(0.28, 0.10, segs=24, rings=12) | rot(0, 90, 0) | move(-1.26 + i * 0.42, 0, 1.98) for i in range(7)] | mat("tyre_rubber", color=(0.09, 0.10, 0.12), metallic=0.05, roughness=0.92)

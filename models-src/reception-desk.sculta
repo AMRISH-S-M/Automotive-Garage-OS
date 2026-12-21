@@ -1,0 +1,19 @@
+# Automotive Garage OS — Showroom Marble & Amber Cove Reception Desk (Z-up, meters)
+# Recessed dark plinth kick
+plinth = box(3.4, 0.92, 0.12) | bevel(top_rim, 0.01) | align_z0(0) | mat("steel_dark", color=(0.10, 0.13, 0.18), metallic=0.72, roughness=0.32)
+
+# Glowing warm amber under-counter LED strip
+amber_kick = box(3.44, 0.96, 0.045) | align_z0(0.12) | mat("amber_cove", color=(0.95, 0.66, 0.28), emissive=(0.95, 0.62, 0.22), roughness=0.2)
+
+# Sculpted dark marble front counter body
+front_body = box(3.6, 1.02, 0.92) | bevel(all, 0.03, segs=2) | align_z0(0.165) | mat("marble_slate", color=(0.18, 0.23, 0.30), metallic=0.18, roughness=0.22)
+
+# Raised oak check-in ledge + top amber accent groove
+top_ledge = box(3.72, 1.12, 0.065) | bevel(all, 0.015, segs=2) | align_z0(1.08) | mat("oak_top", color=(0.64, 0.46, 0.30), metallic=0.06, roughness=0.36)
+
+# Dual angled check-in monitors
+mon_l = box(0.56, 0.035, 0.34) | bevel(all, 0.008) | rot(-6, 0, -10) | move(-0.85, 0.12, 1.38) | mat("mon_frame", color=(0.08, 0.10, 0.14), metallic=0.4, roughness=0.28)
+scr_l = box(0.51, 0.01, 0.29) | rot(-6, 0, -10) | move(-0.85, 0.098, 1.38) | mat("scr_glow", color=(0.20, 0.56, 0.94), emissive=(0.16, 0.50, 0.90), roughness=0.16)
+mon_r = box(0.56, 0.035, 0.34) | bevel(all, 0.008) | rot(-6, 0, 10) | move(0.85, 0.12, 1.38) | mat("mon_frame", color=(0.08, 0.10, 0.14), metallic=0.4, roughness=0.28)
+scr_r = box(0.51, 0.01, 0.29) | rot(-6, 0, 10) | move(0.85, 0.098, 1.38) | mat("scr_glow", color=(0.20, 0.56, 0.94), emissive=(0.16, 0.50, 0.90), roughness=0.16)
+stands = box(0.08, 0.08, 0.22, at=[(-0.85, 0.15, 1.24), (0.85, 0.15, 1.24)]) | mat("chrome", color=(0.76, 0.80, 0.86), metallic=0.92, roughness=0.2)

@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Twilight Slate & Amber LED Showroom Palette — inspired by luxury automotive service architecture */
+  --color-ink: #eef3f8;
+  --color-muted: #96a8be;
+  --color-line: #2c3e54;
+  --color-page: #131b26;
+  --color-surface: #192331;
+  --color-raised: #202e40;
+  --color-pit: #3b82f6;
+  --color-mint: #e69f48;
+  --color-atelier-navy: #1d3550;
+  --color-atelier-gold: #e69f48;
+  --color-emerald: #10b981;
+}
+
+@keyframes job-reveal {
+  from { transform: translateY(6px); opacity: .4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes ignition-copy {
+  from { opacity: 0; transform: translate3d(-22px, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ignition-title {
+  from { opacity: 0; transform: translate3d(-22px, 8px, 0); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 -4% 0 0); }
+}
+@keyframes idle {
+  50% { transform: translateY(-3px); }
+}
+@keyframes scan {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(135px); opacity: 0; }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-page);
+    background-image:
+      radial-gradient(circle at 8% 0%, rgba(230, 159, 72, 0.085), transparent 36%),
+      radial-gradient(circle at 92% 4%, rgba(59, 130, 246, 0.11), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.045), transparent 45%),
+      linear-gradient(to right, rgba(148, 178, 214, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 178, 214, 0.035) 1px, transparent 1px);
+    background-size: auto, auto, auto, 40px 40px, 40px 40px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  select option {
+    background-color: #192331;
+    color: #eef3f8;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid var(--color-mint);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes workspace-enter {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

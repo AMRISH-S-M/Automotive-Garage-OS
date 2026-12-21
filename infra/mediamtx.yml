@@ -1,0 +1,15 @@
+# MediaMTX gateway configuration for Automotive Garage OS Smart CCTV
+# Replace RTSP URLs with physical IP camera/NVR feeds when deployed on-site.
+rtspAddress: :8554
+hlsAddress: :8888
+webrtcAddress: :8889
+
+paths:
+  chennai-entrance:
+    source: publisher
+  chennai-bay-01:
+    source: publisher
+  coimbatore-entrance:
+    source: publisher
+  madurai-entrance:
+    source: publisher

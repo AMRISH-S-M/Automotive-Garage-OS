@@ -1,0 +1,7 @@
+3D car: Ferrari 458 Italia by vicent091036.
+Source: https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6
+via the three.js car example: https://threejs.org/examples/#webgl_materials_car
+The bundled mesh is unmodified. The example contact-shadow texture is inverted
+for alpha compositing over the garage image. The prototype adds its own paint,
+lighting, camera, steering and wheel animation.
+The digital twin's models/garage-coupe.glb is a simplified, Draco-compressed derivative of this car, used for distance rendering. The original remains available for close-up views.

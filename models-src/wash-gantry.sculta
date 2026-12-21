@@ -1,0 +1,22 @@
+# Automotive Garage OS — Automated Car Wash Spray Arch & Brush Gantry (Z-up, meters)
+_span = 2.4
+
+# Wide anchored steel foot pads
+foot_l = box(0.42, 0.58, 0.06) | bevel(top_rim, 0.01) | align_z0(0) | move(-_span, 0, 0) | mat("dark_steel", color=(0.12, 0.17, 0.24), metallic=0.8, roughness=0.32)
+foot_r = foot_l | mirror(x)
+
+# Sculpted gantry side towers
+tower_l = box(0.32, 0.44, 2.95) | bevel(vertical, 0.025) | align_z0(0.06) | move(-_span, 0, 0) | mat("gantry_slate", color=(0.15, 0.23, 0.34), metallic=0.65, roughness=0.28)
+tower_r = tower_l | mirror(x)
+
+# Top arched header with amber LED accent bar
+bridge = box(_span * 2 + 0.38, 0.48, 0.28) | bevel(all, 0.025) | align_z0(2.96) | mat("gantry_slate", color=(0.15, 0.23, 0.34), metallic=0.65, roughness=0.26)
+led_front = box(_span * 1.75, 0.04, 0.06) | move(0, -0.245, 3.10) | mat("amber_led", color=(0.95, 0.68, 0.30), emissive=(0.92, 0.62, 0.24), roughness=0.2)
+led_back = led_front | mirror(y)
+
+# Twin vertical rotary soft-touch wash brushes
+brush_l = cyl(0.34, 2.05, segs=22) | align_z0(0.32) | move(-1.72, 0, 0) | mat("brush_cobalt", color=(0.12, 0.44, 0.88), metallic=0.05, roughness=0.85)
+brush_r = brush_l | mirror(x)
+
+# Stainless high-pressure overhead spray manifold bar
+nozzle_bar = cyl(0.035, 3.6, segs=16, axis=x) | move(0, 0, 2.86) | mat("stainless", color=(0.82, 0.86, 0.90), metallic=0.95, roughness=0.16)

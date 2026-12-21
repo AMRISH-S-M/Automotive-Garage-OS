@@ -1,0 +1,19 @@
+# Automotive Garage OS — Industrial Vertical Air Compressor & Hose Reel (Z-up, meters)
+skid = box(0.74, 0.74, 0.06) | bevel(all, 0.015) | align_z0(0) | mat("dark_steel", color=(0.12, 0.16, 0.22), metallic=0.8, roughness=0.36)
+
+# Revolved pressure tank with domed ends
+tank = revolve([
+  (0.01, 0.08),
+  (0.24, 0.10),
+  (0.30, 0.22),
+  (0.30, 1.38),
+  (0.24, 1.50),
+  (0.01, 1.52),
+], segs=28) | smooth(angle=50) | mat("tank_cobalt", color=(0.10, 0.34, 0.72), metallic=0.55, roughness=0.26)
+
+# Top mounting plate & twin-cylinder pump head
+plate = box(0.54, 0.44, 0.03) | bevel(all, 0.006) | align_z0(1.52) | mat("dark_steel", color=(0.14, 0.18, 0.24), metallic=0.85, roughness=0.32)
+motor = cyl(0.11, 0.32, segs=22, axis=x) | move(-0.1, 0.05, 1.66) | mat("motor_iron", color=(0.18, 0.22, 0.28), metallic=0.75, roughness=0.35)
+pump = cyl(0.085, 0.22, segs=18) | align_z0(1.55) | move(0.14, -0.06, 0) | mat("pump_alum", color=(0.72, 0.76, 0.82), metallic=0.88, roughness=0.24)
+gauge = cyl(0.052, 0.025, segs=18, axis=y) | move(-0.18, -0.29, 1.24) | mat("gauge_amber", color=(0.94, 0.68, 0.30), metallic=0.6, roughness=0.22)
+reel = torus(0.16, 0.045, segs=24, rings=10) | rot(90, 0, 0) | move(0.34, 0, 0.96) | mat("hose_amber", color=(0.90, 0.56, 0.20), metallic=0.05, roughness=0.58)

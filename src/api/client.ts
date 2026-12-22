@@ -381,3 +381,29 @@ export async function fetchPredictiveInventory(branchId?: string): Promise<Recor
     return null
   }
 }
+
+export async function enrollFace(employeeId: string, imageBase64: string): Promise<{ enrolled: boolean; employee_id: string; dimensions: number }> {
+  const res = await fetch(`${API_BASE}/workforce/attendance/face-enroll`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify({ employee_id: employeeId, image_base64: imageBase64 }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error((err as { detail?: string }).detail || 'Face enrollment failed')
+  }
+  return (await res.json()) as { enrolled: boolean; employee_id: string; dimensions: number }
+}
+
+export async function verifyFace(imageBase64: string, branchId: string, kind: string): Promise<{ matched: boolean; employee_id: string | null; confidence: number; reason: string }> {
+  const res = await fetch(`${API_BASE}/workforce/attendance/face-verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify({ image_base64: imageBase64, branch_id: branchId, kind }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error((err as { detail?: string }).detail || 'Face verification failed')
+  }
+  return (await res.json()) as { matched: boolean; employee_id: string | null; confidence: number; reason: string }
+}

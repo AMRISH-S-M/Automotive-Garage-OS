@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.auth import AuthContext, assert_branch_access, record_audit, require_permission
+from app.core.auth import AuthContext, assert_branch_access, get_current_auth, record_audit, require_permission
 from app.core.database import get_db
 from app.models.core import Branch, JobCard
 from app.models.workforce import AttendanceRecord, Employee, LeaveRequest, PayrollRun
@@ -353,3 +353,34 @@ def payslip(run_id: str, auth: AuthContext = Depends(require_permission("billing
     record_audit(db, auth, "payroll.download", "payroll", row.id, row.branch_id)
     db.commit()
     return PlainTextResponse("\n".join(lines), headers={"Content-Disposition": f'attachment; filename="{run_id}.txt"', "Cache-Control": "no-store"})
+
+
+class FaceEnrollIn(BaseModel):
+    employee_id: str
+    image_base64: str
+
+
+class FaceVerifyIn(BaseModel):
+    image_base64: str
+    branch_id: str = ""
+    kind: str = "Clock in"
+
+
+@router.post("/attendance/face-enroll")
+def face_enroll(body: FaceEnrollIn, auth: AuthContext = Depends(get_current_auth)):
+    from app.services.face_recognition import enroll_face
+
+    try:
+        return enroll_face(body.employee_id, body.image_base64)
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(400, str(exc))
+
+
+@router.post("/attendance/face-verify")
+def face_verify(body: FaceVerifyIn, auth: AuthContext = Depends(get_current_auth)):
+    from app.services.face_recognition import verify_face
+
+    try:
+        return verify_face(body.image_base64)
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(400, str(exc))

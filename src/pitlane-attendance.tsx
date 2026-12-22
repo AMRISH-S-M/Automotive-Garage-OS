@@ -1,4 +1,5 @@
-import {useState,type FormEvent} from 'react'
+import {useEffect,useRef,useState,type FormEvent} from 'react'
+import {enrollFace,verifyFace} from './api/client'
 import {employeesSeed,localDay} from './pitlane'
 import {DataTable,Field,Icon,input,panel,primary,secondary,Select} from './pitlane-ui'
 
@@ -58,6 +59,52 @@ export default function AttendanceDesk({employees,events,onUpdate,branchName,sco
  const [source,setSource]=useState('All methods')
  const [notice,setNotice]=useState('')
  const [issue,setIssue]=useState('')
+ const [camOn,setCamOn]=useState(false)
+ const [busy,setBusy]=useState(false)
+ const videoRef=useRef<HTMLVideoElement|null>(null)
+ const streamRef=useRef<MediaStream|null>(null)
+ const stopCam=()=>{streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;setCamOn(false)}
+ useEffect(()=>()=>stopCam(),[])
+ const startCam=async()=>{
+  setIssue('');setNotice('')
+  try{
+   const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}})
+   streamRef.current=s;setCamOn(true)
+   requestAnimationFrame(()=>{if(videoRef.current)videoRef.current.srcObject=s})
+  }catch{setIssue('Camera access denied or unavailable.')}
+ }
+ const snap=()=>{
+  const v=videoRef.current
+  if(!v||!v.videoWidth)return ''
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight
+  c.getContext('2d')?.drawImage(v,0,0)
+  return c.toDataURL('image/jpeg',0.85)
+ }
+ const handleEnroll=async()=>{
+  if(!staff)return
+  const img=snap();if(!img){setIssue('Start camera before enrolling.');return}
+  setBusy(true);setIssue('');setNotice('')
+  try{
+   const res=await enrollFace(staff.id,img)
+   setNotice(`Face enrolled for ${staff.name} (${res.dimensions}-d ArcFace embedding).`)
+  }catch(err){setIssue(err instanceof Error?err.message:'Face enrollment failed.')}finally{setBusy(false)}
+ }
+ const handleFaceVerify=async()=>{
+  const img=snap();if(!img){setIssue('Start camera before verifying.');return}
+  setBusy(true);setIssue('');setNotice('')
+  try{
+   const res=await verifyFace(img,staff?.branch||'',kind)
+   if(!res.matched||!res.employee_id){setIssue(`Face not matched: ${res.reason}`);return}
+   const person=employees.find(e=>e.id===res.employee_id)||staff
+   if(!person){setIssue('Matched employee not in current branch.');return}
+   const invalid=acceptError(person,kind,time)
+   if(invalid){setIssue(invalid);return}
+   const event:AttendanceEvent={id:`AT-${Date.now()}`,employee:person.id,branch:person.branch,day:date,time,kind,method:methods[2],result:'Recorded',note:`InsightFace ArcFace match (${Math.round(res.confidence*100)}% similarity).`}
+   onUpdate(old=>[event,...old])
+   if(kind==='Clock in')setKind('Clock out')
+   setNotice(`${person.name} · ${kind.toLowerCase()} verified via ArcFace (${Math.round(res.confidence*100)}%).`)
+  }catch(err){setIssue(err instanceof Error?err.message:'Face verification failed.')}finally{setBusy(false)}
+ }
  const staff=employees.find(e=>e.id===employeeId)||employees[0]
  const employeeIds=new Set(employees.map(e=>e.id))
  const branches=new Set(employees.map(e=>e.branch))
@@ -106,7 +153,11 @@ export default function AttendanceDesk({employees,events,onUpdate,branchName,sco
   <section className={`${panel} flex flex-wrap items-end justify-between gap-3 p-4 sm:p-5`}><div><p className="text-xs font-extrabold tracking-[.14em] text-pit uppercase">People operations / timekeeping</p><h2 className="mt-1 text-xl font-extrabold">Attendance monitor</h2><p className="mt-1 text-muted">{scope} · Fictional time punches. Use the branch selector to change coverage.</p></div><Field label="Attendance date"><input type="date" className={input} value={date} max={localDay()} onChange={e=>{const d=e.target.value;if(d){setDate(d);setTime(currentTime(d));setNotice('');setIssue('')}}}/></Field></section>
   <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{dashboard.map(k=><div key={k.title} className={`${panel} flex flex-wrap items-center gap-2.5 p-3 sm:p-4`}><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${k.className}`}><Icon name={k.icon} size={18}/></span><div><p className="font-bold text-muted">{k.title}</p><strong className="text-2xl leading-tight">{k.value}</strong></div></div>)}</div>
   <section className={`${panel} grid gap-3 p-4 sm:p-5`}><div><h2 className="text-lg font-extrabold">Record an attendance punch</h2><p className="text-muted">For a device-verified punch, open Attendance in the top bar. Manual entries require a reason.</p></div>
-   <div role="group" aria-label="Attendance method" className="grid gap-2 md:grid-cols-3">{deviceOptions.slice(0,1).map(option=><button aria-pressed={method===option.method} key={option.method} onClick={()=>{setMethod(option.method);setOutcome('Match accepted');setIssue('')}} className={`flex min-h-18 gap-2 rounded-lg border p-3 text-left ${method===option.method?'border-pit bg-[#1a374c] text-ink':'border-line hover:bg-page'}`}><Icon name={option.icon} size={21} className="mt-0.5 text-pit"/><div><strong className="block">{option.name}</strong><p className="text-muted">{option.detail}</p></div></button>)}</div>
+   <div role="group" aria-label="Attendance method" className="grid gap-2 md:grid-cols-3">{[deviceOptions[0],deviceOptions[2]].map(option=><button aria-pressed={method===option.method} key={option.method} onClick={()=>{setMethod(option.method);setOutcome('Match accepted');setIssue('');if(option.method!==methods[2])stopCam()}} className={`flex min-h-18 gap-2 rounded-lg border p-3 text-left ${method===option.method?'border-pit bg-[#1a374c] text-ink':'border-line hover:bg-page'}`}><Icon name={option.icon} size={21} className="mt-0.5 text-pit"/><div><strong className="block">{option.name}</strong><p className="text-muted">{option.detail}</p></div></button>)}</div>
+   {method===methods[2]&&<div className="grid gap-3 rounded-lg border border-line bg-page p-3">
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><strong>Live ArcFace Camera (InsightFace)</strong><p className="text-xs text-muted">Captures a frame and verifies 512-d cosine similarity on FastAPI.</p></div><div className="flex flex-wrap gap-2">{!camOn?<button type="button" className={secondary} onClick={startCam}>Start camera</button>:<button type="button" className={secondary} onClick={stopCam}>Stop camera</button>}<button type="button" className={secondary} disabled={!camOn||busy||!staff} onClick={handleEnroll}>Enroll {staff?.name||'staff'}</button><button type="button" className={primary} disabled={!camOn||busy} onClick={handleFaceVerify}>{busy?'Verifying…':'Verify & punch'}</button></div></div>
+    {camOn&&<video ref={videoRef} autoPlay playsInline muted className="max-h-64 w-full max-w-md rounded-lg border border-line bg-black object-cover"/>}
+   </div>}
    <form onSubmit={submit} className="grid gap-3">
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
      <Field label="Employee"><Select options={employees} value={staff?.id||''} onChange={v=>{setEmployeeId(v);setIssue('');const person=employees.find(e=>e.id===v);setKind(person&&attendanceSummary(events,person,date).state==='On shift'?'Clock out':'Clock in')}}/></Field>

@@ -10,6 +10,13 @@ from app.models.engagement import CustomerFeedback
 from app.models.inventory import StockMovement
 from app.models.workforce import Employee
 from app.models.workshop import ServiceBay
+from app.services.ml_analytics import (
+    analyze_control_tower_with_gemini,
+    ask_gemini_copilot,
+    generate_retention_message_with_gemini,
+    predict_bay_duration,
+    predict_inventory_needs,
+)
 
 router = APIRouter(prefix="/api/copilot", tags=["ai-copilot"])
 
@@ -163,4 +170,84 @@ def ask_copilot(
 
     record_audit(db, auth, action="copilot.ask", entity_type="copilot", entity_id=result["intent"], branch_id=body.branch_id or "SCOPED", details={"supported": result["supported"]})
     db.commit()
+    return result
+
+
+@router.get("/ml-inventory")
+def ml_inventory(
+    branch_id: str | None = Query(default=None),
+    auth: AuthContext = Depends(require_permission("inventory:read")),
+    db: Session = Depends(get_db),
+):
+    branches = _scoped_branches(db, auth, branch_id)
+    names = {b.name for b in branches}
+    parts = [
+        {
+            "id": p.id,
+            "name": p.name,
+            "branch_id": p.branch_name,
+            "stock": p.stock_qty,
+            "reserved": 0,
+            "min_stock": p.min_stock,
+        }
+        for p in db.scalars(select(Part)).all()
+        if p.category != "Archived" and p.branch_name in names
+    ]
+    return {"items": predict_inventory_needs(parts), "model": "RandomForestRegressor"}
+
+
+@router.post("/gemini-ask")
+def gemini_ask(
+    body: CopilotAskIn,
+    auth: AuthContext = Depends(require_permission("reports:read")),
+    db: Session = Depends(get_db),
+):
+    branches = _scoped_branches(db, auth, body.branch_id)
+    branch_ids = {b.id for b in branches}
+    names = {b.name for b in branches}
+    active_jobs = len([j for j in db.scalars(select(JobCard)).all() if j.branch_id in branch_ids and j.status != "Completed"])
+    low_stock_count = len([p for p in db.scalars(select(Part)).all() if p.branch_name in names and p.stock_qty <= p.min_stock])
+    return ask_gemini_copilot(body.question, {"active_jobs": active_jobs, "low_stock_count": low_stock_count, "branches": list(names)})
+
+
+class RetentionDraftIn(BaseModel):
+    customer_name: str
+    segment: str
+    offer: str
+
+
+@router.get("/ml-bay-duration")
+def ml_bay_duration(
+    branch_id: str | None = Query(default=None),
+    auth: AuthContext = Depends(require_permission("reports:read")),
+    db: Session = Depends(get_db),
+):
+    branches = _scoped_branches(db, auth, branch_id)
+    branch_ids = {b.id for b in branches}
+    jobs = [
+        {"id": j.id, "duration": j.estimated_minutes or 60, "priority": j.priority or "Normal", "parts_missing": 0}
+        for j in db.scalars(select(JobCard)).all()
+        if j.branch_id in branch_ids and j.status != "Completed"
+    ]
+    return {"predictions": predict_bay_duration(jobs), "model": "RandomForestRegressor"}
+
+
+@router.get("/gemini-control-tower")
+def gemini_control_tower(
+    branch_id: str | None = Query(default=None),
+    auth: AuthContext = Depends(require_permission("reports:read")),
+    db: Session = Depends(get_db),
+):
+    branches = _scoped_branches(db, auth, branch_id)
+    branch_ids = {b.id for b in branches}
+    active_jobs = len([j for j in db.scalars(select(JobCard)).all() if j.branch_id in branch_ids and j.status != "Completed"])
+    return analyze_control_tower_with_gemini({"active_jobs": active_jobs, "branches": [b.name for b in branches]})
+
+
+@router.post("/gemini-retention")
+def gemini_retention(
+    body: RetentionDraftIn,
+    auth: AuthContext = Depends(require_permission("reports:read")),
+):
+    return generate_retention_message_with_gemini(body.customer_name, body.segment, body.offer)
     return result
